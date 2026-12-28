@@ -1,23 +1,9 @@
-/* ==========================================================================
-   TechShop — логіка інтернет-магазину (лабораторні 9–15)
-   ========================================================================== */
 
 const API_URL = "https://fakestoreapi.com/products?limit=8";
 
-/** Усі товари, отримані з API */
 let globalStoreProducts = [];
-
-/** Кошик: масив об'єктів { ...product, quantity } */
 let cart = [];
-
-/** Улюблені товари */
 let favorites = [];
-
-/**
- * Додаткові демонстраційні товари (локальні).
- * Вони додаються до товарів, отриманих із FakeStoreAPI, щоб каталог
- * було можливо показати більше ніж 8 позицій.
- */
 const extraProducts = [
   {
     id: 901,
@@ -53,8 +39,6 @@ const extraProducts = [
   },
 ];
 
-/* ------------------------------ DOM-елементи ------------------------------ */
-
 const productsGrid = document.querySelector(".products-grid");
 const loader = document.getElementById("loader");
 const cartOverlay = document.getElementById("cartOverlay");
@@ -69,12 +53,6 @@ const favoritesZone = document.getElementById("favoritesZone");
 const favoritesList = document.getElementById("favoritesList");
 const orderForm = document.getElementById("checkoutOrderForm");
 
-/* ----------------------------- Рендеринг товарів ---------------------------- */
-
-/**
- * Рендерить масив товарів у сітку .products-grid.
- * Використовує map() + join('') для побудови HTML-рядка.
- */
 function renderProducts(products) {
   if (!products || products.length === 0) {
     productsGrid.innerHTML = '<p class="cart-empty">Товарів не знайдено</p>';
@@ -95,11 +73,6 @@ function renderProducts(products) {
     .join("");
 }
 
-/* ------------------------------ Завантаження ------------------------------- */
-
-/**
- * Справжній запит до FakeStoreAPI (ЛР 13).
- */
 async function fetchProductsFromAPI() {
   try {
     const response = await fetch(API_URL);
@@ -121,8 +94,6 @@ async function initShop() {
   productsGrid.innerHTML = "";
 
   try {
-    // Для демонстрації ЛР 11 розкоментуйте рядок нижче:
-    // const data = await fetchProducts();
     const data = await fetchProductsFromAPI();
     globalStoreProducts = [...data, ...extraProducts];
     loader.classList.add("hidden");
@@ -132,8 +103,6 @@ async function initShop() {
     productsGrid.innerHTML = `<p class="cart-empty">Помилка мережі: ${error.message}</p>`;
   }
 }
-
-/* -------------------------------- Кошик ----------------------------------- */
 
 function calculateTotal() {
   return cart.reduce((total, item) => total + item.price * item.quantity, 0);
@@ -169,10 +138,6 @@ function removeFromCart(id) {
   updateUI();
 }
 
-/**
- * Оновлює бейджі кількості/вартості та список у модальному вікні.
- * Повертає підсумкову суму.
- */
 function updateCartSummary() {
   const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
   const subtotal = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
@@ -216,8 +181,6 @@ function renderCartItems() {
     .join("");
 }
 
-/* -------------------------- Події кошика / модалка ------------------------- */
-
 productsGrid.addEventListener("click", (event) => {
   const buyButton = event.target.closest(".btn-buy");
   if (!buyButton) return;
@@ -260,8 +223,6 @@ document.addEventListener("keydown", (event) => {
     closeCartModal();
   }
 });
-
-/* ---------------------------- Drag-and-drop -------------------------------- */
 
 productsGrid.addEventListener("dragstart", (event) => {
   const card = event.target.closest(".product-card");
@@ -328,8 +289,6 @@ function renderFavorites() {
     .join("");
 }
 
-/* -------------------------------- Пошук ------------------------------------ */
-
 searchInput.addEventListener("input", (event) => {
   const query = event.target.value.trim().toLowerCase();
 
@@ -342,8 +301,6 @@ searchInput.addEventListener("input", (event) => {
 
   renderProducts(matchedProducts);
 });
-
-/* ---------------------------- Валідація форми ------------------------------- */
 
 function validateCheckoutForm(name, phone, email) {
   let isValid = true;
@@ -439,7 +396,5 @@ if (orderForm) {
     completeCheckoutProcess(cleanName, cleanPhone, cleanEmail, cleanPromo);
   });
 }
-
-/* -------------------------------- Запуск ----------------------------------- */
 
 initShop();
